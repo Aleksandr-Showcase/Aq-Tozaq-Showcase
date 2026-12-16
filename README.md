@@ -1,17 +1,19 @@
 <div align="center">
 
-![Aq-Tozaq — Survive the steppe. Rebuild the aul.](assets/aq-tozaq-banner.svg)
+# Aq-Tozaq
 
 **Survive the Kazakh winter steppe. Rebuild the aul from a single campfire.**
 
-![Engine: Unity 2022.3.62f3 LTS](https://img.shields.io/badge/Engine-Unity_2022.3.62f3_LTS-0F2942?style=flat-square)
+![Engine: Unity 2022.3.62f3 LTS](https://img.shields.io/badge/Engine-Unity_2022.3.62f3_LTS-0F2942?style=flat-square&logo=unity&logoColor=white)
 ![Language: C#](https://img.shields.io/badge/Language-C%23-1E6091?style=flat-square)
-![Platform: Android Mobile](https://img.shields.io/badge/Platform-Android_Mobile-16A085?style=flat-square)
-![Repository: Public Showcase](https://img.shields.io/badge/Repository-Code_Showcase-D97706?style=flat-square)
+![Platform: Android Mobile](https://img.shields.io/badge/Platform-Android_Mobile-16A085?style=flat-square&logo=android&logoColor=white)
+![Repository: Public Showcase](https://img.shields.io/badge/Repository-Public_Code_Showcase-D97706?style=flat-square)
+
+[![Watch Video Demo](https://img.shields.io/badge/Watch_Video_Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/025cMuCamlI)
+
+![Aq-Tozaq — Survive the steppe. Rebuild the aul.](assets/aq-tozaq-banner.svg)
 
 [Overview](#overview) · [Architecture](#architecture) · [Showcased Modules](#showcased-c-modules) · [Tech Stack](#tech-stack) · [Repository Structure](#repository-structure)
-
-https://youtu.be/025cMuCamlI
 
 **Burkit Company · Unity 3D Mobile Survival & Base Builder · Offline-First**
 
@@ -45,39 +47,48 @@ The playable vertical slice centers on a tight 30–90 second survival loop insi
 
 ```mermaid
 flowchart LR
-    A["Live 3D Ice Lobby"] --> B["Select Local Save Slot"]
-    B --> C["Explore Winter Steppe"]
-    C --> D["Gather Wood, Stone, Chiy, Meat"]
-    D --> E["Return to Campfire Hub"]
-    E --> F["Restore Warmth & Health"]
-    F --> G["Build Structures & Upgrade Campfire"]
-    G --> H["Recruit NPCs & Complete Quests"]
+    subgraph Entry["Session Entry"]
+        A["Live 3D Ice Lobby"] --> B["Select Local Save Slot"]
+    end
+
+    subgraph Survival["30-90s Steppe Survival Loop"]
+        C["Explore Winter Steppe"] --> D["Gather Wood, Stone, Chiy, Meat"]
+        D --> E["Return to Campfire Hub"]
+        E --> F["Restore Warmth and Health"]
+        F --> G["Build Structures and Upgrade Fire"]
+        G --> H["Recruit NPCs and Quests"]
+        H -.->|"Next Excursion"| C
+    end
+
+    B --> C
 ```
 
 ### Showcased Modules Interaction
 
 ```mermaid
 flowchart TD
-    subgraph Persistence["src/Saving/ — Local Persistence Layer"]
-        SM["SaveManager (Singleton, 3 JSON slots, Lifecycle Autosave)"]
-        GD["GameData (Schema v2, Legacy Migration, Progress %)"]
-        GSM["GameStateModels (Serializable Domain DTOs)"]
+    subgraph Building["src/Building - Settlement and Hearth"]
+        BT["BuildTile: Trigger Auto-Build and WorldSpace UI"]
+        BD["BuildData: ScriptableObject Cost Schema"]
+        CH["CampfireHub: 5-Tier Warmth Hub and Fuel"]
+        BT -.->|"Reads Cost Schema"| BD
+        BT -->|"OnBuildCompleted"| CH
+    end
+
+    subgraph Persistence["src/Saving - Local Persistence"]
+        SM["SaveManager: 3-Slot JSON and Autosave"]
+        GD["GameData: Schema v2 and Legacy Migration"]
+        GSM["GameStateModels: Serializable Domain DTOs"]
         SM --> GD
         GD --> GSM
     end
 
-    subgraph Building["src/Building/ — Settlement & Hearth Systems"]
-        BT["BuildTile (Trigger Auto-Build, Coroutines, WorldSpace UI)"]
-        BD["BuildData (ScriptableObject Cost Definition)"]
-        CH["CampfireHub (5-Tier Progression, Fuel, Warmth Aura, VFX)"]
-        BT -. "Data Schema" .-> BD
-        BT -- "OnBuildCompleted" --> CH
-        CH -- "Syncs AulState & Autosaves" --> SM
+    subgraph Tooling["src/Editor - Android Build Automation"]
+        ABP["AqTozaqAndroidBuildPrep: Splash and Scene CI"]
     end
 
-    subgraph Tooling["src/Editor/ — Android Build Automation"]
-        ABP["AqTozaqAndroidBuildPrep (InitializeOnLoad, MenuItem & Batch CI)"]
-    end
+    CH -->|"Syncs AulState and Autosaves"| SM
+    ABP -.->|"Configures Mobile Build"| Building
 ```
 
 ## Showcased C# Modules
