@@ -11,6 +11,8 @@
 
 [Overview](#overview) · [Architecture](#architecture) · [Showcased Modules](#showcased-c-modules) · [Tech Stack](#tech-stack) · [Repository Structure](#repository-structure)
 
+https://youtu.be/025cMuCamlI
+
 **Burkit Company · Unity 3D Mobile Survival & Base Builder · Offline-First**
 
 </div>
